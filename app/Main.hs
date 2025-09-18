@@ -1,19 +1,23 @@
 module Main where
 
 import System.Environment (getArgs)
+import Scanner (scanToken)
 
-processFile :: String -> String
-processFile fileName = "Processing file: " ++ fileName
+run :: String -> IO ()
+run = mapM_ (print . scanToken)
 
-processArgs :: [String] -> String
-processArgs args
-    | null args = "No arguments provided"
-    | length args == 1 = processFile $ head args
-    | length args > 1 = "Too many arguments provided"
-    | otherwise = "This shouldn't happen"
+runFile :: String -> IO ()
+runFile fileName = do
+    bytes <- readFile fileName
+    run bytes
 
+runPrompt :: IO ()
+runPrompt = putStrLn "Running in interactive prompt mode"
 
 main :: IO ()
 main = do
     args <- getArgs
-    putStrLn $ processArgs args
+    case args of
+        [] -> runPrompt
+        [fileName] -> runFile fileName
+        _ -> putStrLn "Too many arguments provided"
